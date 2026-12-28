@@ -288,6 +288,12 @@ input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;bac
 .tts-wave.playing i{opacity:1;animation:wave 1s ease-in-out infinite alternate}
 @keyframes wave{from{height:14%}to{height:92%}}
 .tts-now{font-family:"Songti SC",serif;font-size:19px;line-height:1.9;min-height:72px;color:#f0e8d8}
+.tts-voice-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:18px}
+.tts-voice-row label{font-size:13.5px;color:var(--sub);font-weight:700;letter-spacing:.08em}
+.tts-voice-row select{flex:1;min-width:180px;appearance:none;-webkit-appearance:none;border:1px solid var(--line);background:var(--card) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23d99a5b' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat right 16px center;color:var(--txt);padding:11px 40px 11px 18px;border-radius:999px;cursor:pointer;font-weight:700;font-family:inherit;font-size:14px;transition:.25s}
+.tts-voice-row select:hover,.tts-voice-row select:focus{border-color:rgba(217,154,91,.65);outline:none}
+.tts-voice-row select option{background:#171a20;color:#f2ead9}
+.tts-voice-note{font-size:12.5px;color:var(--sub);margin-top:10px;line-height:1.7}
 .search-box{width:100%;padding:16px 20px;border-radius:18px;background:rgba(0,0,0,.32);border:1px solid var(--line);color:#fff;font-size:16px;font-family:inherit;outline:none}
 .search-box:focus{border-color:var(--copper);box-shadow:0 0 0 4px rgba(217,154,91,.18)}
 .search-list{margin-top:16px;display:grid;gap:10px}
@@ -531,12 +537,14 @@ input[type=range]::-moz-range-progress{background:var(--copper);height:4px;borde
 <div class="mini-btns" style="align-items:center"><button class="dot on" data-c="c1" style="background:#d99a5b" aria-label="铜色"></button><button class="dot" data-c="c2" style="background:#7fe3ae" aria-label="绿色"></button><button class="dot" data-c="c3" style="background:#a8c8ff" aria-label="蓝色"></button><button id="hlClear">清除全部</button></div>
 <div class="play-status" id="hlStatus">已划线 0 句</div></div>
 
-<div class="play-card reveal"><h3>听书播放器演示</h3><p class="hint2">点播放，用耳朵读这一段（使用浏览器语音）。</p>
+<div class="play-card reveal"><h3>听书播放器演示</h3><p class="hint2">点播放，用耳朵读这一段。已自动为你挑好最优质的中文声音，也可以换一个试听。</p>
 <div class="tts-wave" id="ttsWave"></div>
 <div class="tts-now" id="ttsNow">把书读出秩序。通勤的路上、做家务的时候，眼睛休息，耳朵继续。</div>
 <div class="prog-track"><div class="prog-fill" id="ttsFill" style="width:0%"></div></div>
 <div class="mini-btns"><button id="ttsPlay" class="on">▶ 播放</button><button id="ttsStop">停止</button>
 <button class="tts-speed" data-s="0.85">0.85×</button><button class="tts-speed on" data-s="1">1×</button><button class="tts-speed" data-s="1.3">1.3×</button></div>
+<div class="tts-voice-row"><label for="ttsVoice">朗读声音</label><select id="ttsVoice" aria-label="选择朗读声音"><option>正在挑选优质声音…</option></select><button id="ttsPreview" class="play-btn" type="button">试听</button></div>
+<div class="tts-voice-note" id="ttsVoiceNote">优先使用微软晓晓 / 云希等自然神经语音，其次 Google 中文与系统优质语音。</div>
 <div class="play-status" id="ttsStatus">就绪</div></div>
 
 <div class="play-card reveal"><h3>书架搜索演示</h3><p class="hint2">试试搜「三」「余华」「明朝」，结果实时过滤。</p>
@@ -737,31 +745,105 @@ document.querySelectorAll('.hl-sent').forEach(function(sp){sp.onclick=function()
 if(sp.classList.contains(hlColor))sp.classList.remove(hlColor);
 else{sp.classList.remove('c1','c2','c3');sp.classList.add(hlColor);}hlCount();};});
 var hc=$('hlClear');if(hc)hc.onclick=function(){document.querySelectorAll('.hl-sent').forEach(function(sp){sp.classList.remove('c1','c2','c3')});hlCount();};
-// tts demo
+// tts demo —— 优质中文语音优先（微软自然神经语音 > Google 中文 > 系统优质）
 var wave=$('ttsWave');
 if(wave){for(var i=0;i<36;i++){var bar=document.createElement('i');bar.style.animationDelay=(i*0.045)+'s';
 bar.style.animationDuration=(0.7+((i*29)%50)/80)+'s';wave.appendChild(bar);}
-var speed=1,playing=false,prog=0,ttimer=null;
+var speed=1,playing=false,prog=0,ttimer=null,ttsGen=0,ttsVoices=[],ttsVoice=null;
 var text='把书读出秩序。通勤的路上、做家务的时候，眼睛休息，耳朵继续。墨序的听书完全离线，你的书只在你的手机里。';
+var previewText='你好，我是墨序。把书读出秩序，今晚陪你读一页。';
+// 已知优质声音：[匹配词, 友好名, 性别倾向(f/m), 基础分]
+var PREMIUM=[
+['xiaoxiao','晓晓 · 微软自然女声','f',120],['晓晓','晓晓 · 微软自然女声','f',120],
+['yunxi','云希 · 微软自然男声','m',118],['云希','云希 · 微软自然男声','m',118],
+['xiaoyi','晓伊 · 微软自然女声','f',114],['晓伊','晓伊 · 微软自然女声','f',114],
+['yunjian','云健 · 微软自然男声','m',112],['云健','云健 · 微软自然男声','m',112],
+['yunyang','云扬 · 微软自然男声','m',110],['云扬','云扬 · 微软自然男声','m',110],
+['xiaochen','晓辰 · 微软自然女声','f',108],['xiaohan','晓涵 · 微软自然女声','f',108],
+['xiaomeng','晓梦 · 微软自然女声','f',108],['xiaomo','晓墨 · 微软自然女声','f',108],
+['xiaoqiu','晓秋 · 微软自然女声','f',108],['xiaorui','晓睿 · 微软自然女声','f',108],
+['xiaoshuang','晓双 · 微软自然女声','f',106],['xiaoxuan','晓萱 · 微软自然女声','f',108],
+['xiaoyan','晓颜 · 微软自然女声','f',108],['xiaoyou','晓悠 · 微软自然女声','f',106],
+['xiaozhen','晓甄 · 微软自然女声','f',106],['yunfeng','云枫 · 微软自然男声','m',106],
+['yunhao','云皓 · 微软自然男声','m',106],['yunxia','云夏 · 微软自然男声','m',104],
+['yunye','云野 · 微软自然男声','m',104],['yunze','云泽 · 微软自然男声','m',104],
+['tingting','婷婷 · 苹果优质女声','f',100],['ting-ting','婷婷 · 苹果优质女声','f',100],['婷婷','婷婷 · 苹果优质女声','f',100],
+['sin-ji','善怡 · 苹果优质女声','f',92],['mei-jia','美佳 · 苹果优质女声','f',92],
+['yu-shu','语舒 · 苹果优质女声','f',90],['li-mu','李慕 · 苹果优质男声','m',90]];
+function voiceMeta(v){var n=(v.name||'').toLowerCase(),lang=(v.lang||'').toLowerCase(),score=0,label=v.name,gender='';
+for(var k=0;k<PREMIUM.length;k++){if(n.indexOf(PREMIUM[k][0])>-1){score+=PREMIUM[k][3];label=PREMIUM[k][1];gender=PREMIUM[k][2];break;}}
+if(/natural/.test(n))score+=46; if(/neural/.test(n))score+=40; if(/online/.test(n))score+=26;
+if(/microsoft|微软/.test(n))score+=18;
+if(/google/.test(n))score+=(/普通话|中文|mandarin|chinese/.test(n)?58:34);
+if(/premium|enhanced|siri|优质/.test(n))score+=36;
+if(lang==='zh-cn'||lang==='cmn-hans-cn')score+=30; else if(lang.indexOf('zh')===0||lang.indexOf('cmn')===0)score+=18;
+if(v.localService===false)score+=4; // 在线神经语音通常更自然
+if(/huihui|慧慧|yaoyao|瑶瑶|kangkang|康康/.test(n))score-=42; // 老式机械音降权
+if(/espeak|compact|eloquence/.test(n))score-=90;
+return{voice:v,score:score,label:label,gender:gender};}
+function isChinese(v){var lang=(v.lang||'').toLowerCase(),n=(v.name||'').toLowerCase();
+return lang.indexOf('zh')===0||lang.indexOf('cmn')===0||/中文|普通话|mandarin|chinese|晓|云希|云健|婷婷/.test(n);}
+function voiceKey(v){return (v.name||'')+'|'+(v.lang||'');}
+function loadVoices(){var sel=$('ttsVoice');if(!sel)return;
+if(!window.speechSynthesis||!speechSynthesis.getVoices){sel.innerHTML='<option>此浏览器不支持语音朗读</option>';sel.disabled=true;
+var pv=$('ttsPreview');if(pv)pv.disabled=true;$('ttsVoiceNote').textContent='此浏览器没有可用语音，播放将只演示进度。换 Edge / Chrome 可听到晓晓、云希等自然声音。';return;}
+var all=speechSynthesis.getVoices()||[];
+if(!all.length){sel.innerHTML='<option>正在挑选优质声音…</option>';return;}
+var zh=all.filter(isChinese),pool=(zh.length?zh:all).map(voiceMeta).sort(function(a,b){return b.score-a.score;});
+ttsVoices=pool;
+var saved='';try{saved=localStorage.getItem('moxu-tts-voice')||'';}catch(e){}
+var cur=ttsVoice?voiceKey(ttsVoice.voice):saved;
+sel.innerHTML='';
+pool.forEach(function(m,idx){var o=document.createElement('option');o.value=String(idx);
+o.textContent=(idx===0?'★ ':'')+m.label+(m.voice.lang?'（'+m.voice.lang+'）':'');sel.appendChild(o);});
+var pick=0;for(var j=0;j<pool.length;j++){if(voiceKey(pool[j].voice)===cur){pick=j;break;}}
+sel.value=String(pick);ttsVoice=pool[pick];
+$('ttsVoiceNote').textContent=zh.length?('已从 '+zh.length+' 个中文声音中为你挑好最优质的一个：'+ttsVoice.label+'。Edge 浏览器通常能听到晓晓 / 云希自然神经语音。')
+:'未找到中文声音，已选当前最佳声音。换 Edge / Chrome 通常能听到晓晓、云希等自然声音。';}
 function ttsUI(){$('ttsFill').style.width=prog+'%';wave.classList.toggle('playing',playing);
 $('ttsPlay').textContent=playing?'❚❚ 暂停':'▶ 播放';$('ttsPlay').classList.toggle('on',playing);}
 function stopTimer(){if(ttimer){clearInterval(ttimer);ttimer=null;}}
 function startTimer(){stopTimer();ttimer=setInterval(function(){prog=Math.min(100,prog+100/(text.length*0.32/speed*10));
 if(prog>=100){playing=false;stopTimer();$('ttsStatus').textContent='播放完毕';}ttsUI();},100);}
+function makeUtterance(t){var u=new SpeechSynthesisUtterance(t);
+if(ttsVoice){u.voice=ttsVoice.voice;u.lang=ttsVoice.voice.lang||'zh-CN';}else u.lang='zh-CN';
+// 音调/语速优化：女声微提亮、男声微沉稳，整体略放慢更从容，避免机械感
+u.pitch=ttsVoice&&ttsVoice.gender==='m'?0.94:(ttsVoice&&ttsVoice.gender==='f'?1.03:1.0);
+u.rate=Math.max(0.5,Math.min(2,speed*0.96));u.volume=1;return u;}
+function speakText(t,onDone){if(!window.speechSynthesis)return false;
+var gen=++ttsGen;speechSynthesis.cancel();
+// 按句分段朗读，停顿与语调更自然
+var parts=t.match(/[^。！？；…]+[。！？；…]?/g)||[t];
+parts.forEach(function(part,idx){var u=makeUtterance(part.trim());if(!u.text)return;
+if(idx===parts.length-1){u.onend=function(){if(gen===ttsGen&&onDone)onDone();};
+u.onerror=function(){if(gen===ttsGen&&playing)$('ttsStatus').textContent='语音不可用，进度演示中';};}
+speechSynthesis.speak(u);});
+return true;}
+function statusReading(){$('ttsStatus').textContent=(window.speechSynthesis?'正在朗读':'语音不可用，进度演示')
++(ttsVoice?' · '+ttsVoice.label:'')+' · '+speed+'×';}
+function startReading(){playing=true;if(prog>=100)prog=0;statusReading();startTimer();ttsUI();
+speakText(text,function(){playing=false;stopTimer();prog=100;$('ttsStatus').textContent='播放完毕';ttsUI();});}
 $('ttsPlay').onclick=function(){
 if(playing){playing=false;stopTimer();if(window.speechSynthesis)speechSynthesis.pause();$('ttsStatus').textContent='已暂停';ttsUI();return;}
-playing=true;if(prog>=100)prog=0;$('ttsStatus').textContent=(window.speechSynthesis?'正在朗读 · ':'语音不可用，进度演示 · ')+speed+'×';startTimer();ttsUI();
-if(window.speechSynthesis){if(speechSynthesis.paused&&prog>0&&prog<100){speechSynthesis.resume();}
-else{speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(text);u.lang='zh-CN';u.rate=speed;
-u.onend=function(){playing=false;stopTimer();prog=100;$('ttsStatus').textContent='播放完毕';ttsUI();};u.onerror=function(){if(playing){$('ttsStatus').textContent='语音不可用，进度演示中';}};
-speechSynthesis.speak(u);}}};
-$('ttsStop').onclick=function(){playing=false;prog=0;stopTimer();
+if(window.speechSynthesis&&speechSynthesis.paused&&prog>0&&prog<100){playing=true;statusReading();startTimer();ttsUI();speechSynthesis.resume();return;}
+startReading();};
+$('ttsStop').onclick=function(){playing=false;prog=0;stopTimer();ttsGen++;
 if(window.speechSynthesis)speechSynthesis.cancel();$('ttsStatus').textContent='就绪';ttsUI();};
+var voiceSel=$('ttsVoice');
+if(voiceSel)voiceSel.onchange=function(){var m=ttsVoices[parseInt(voiceSel.value,10)];if(!m)return;ttsVoice=m;
+try{localStorage.setItem('moxu-tts-voice',voiceKey(m.voice));}catch(e){}
+$('ttsVoiceNote').textContent='当前声音：'+m.label+'。点「试听」听听，或直接播放。';
+if(playing){prog=0;startReading();}};
+var pvBtn=$('ttsPreview');
+if(pvBtn)pvBtn.onclick=function(){if(!window.speechSynthesis)return;
+playing=false;stopTimer();ttsUI();$('ttsStatus').textContent='试听 · '+(ttsVoice?ttsVoice.label:'默认声音');
+speakText(previewText,function(){$('ttsStatus').textContent='就绪';});};
 document.querySelectorAll('.tts-speed').forEach(function(b){b.onclick=function(){speed=parseFloat(b.dataset.s);
 document.querySelectorAll('.tts-speed').forEach(function(x){x.classList.remove('on')});b.classList.add('on');
-if(playing){$('ttsStatus').textContent='正在朗读 · '+speed+'×';startTimer();
-if(window.speechSynthesis){speechSynthesis.cancel();var u2=new SpeechSynthesisUtterance(text);u2.lang='zh-CN';u2.rate=speed;
-u2.onend=function(){playing=false;stopTimer();prog=100;$('ttsStatus').textContent='播放完毕';ttsUI();};speechSynthesis.speak(u2);}}};});ttsUI();}
+if(playing){prog=0;startReading();}};});
+loadVoices();
+if(window.speechSynthesis&&'onvoiceschanged' in speechSynthesis)speechSynthesis.onvoiceschanged=loadVoices;
+ttsUI();}
 // search demo
 var books=[['活着','余华','EPUB · 已读 68%'],['三体','刘慈欣','EPUB · 已读 34%'],['百年孤独','马尔克斯','TXT · 已读 12%'],['明朝那些事儿','当年明月','EPUB · 已读 91%'],['小王子','圣埃克苏佩里','PDF · 未读'],['夜航西飞','柏瑞尔·马卡姆','MOBI · 已读 45%'],['许三观卖血记','余华','TXT · 未读'],['三体 II · 黑暗森林','刘慈欣','EPUB · 未读']];
 var si=$('searchInput');
