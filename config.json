@@ -1,0 +1,62 @@
+{
+  "announcement": null,
+  "exampleSources": [
+    {
+      "id": "example_gutenberg_zh",
+      "name": "古登堡中文公版",
+      "searchUrl": "https://www.gutenberg.org/ebooks/search.opds/?query={{keyword}}+l.zh",
+      "subtitle": "Project Gutenberg 中文公版书 · 可搜索、下载到书架",
+      "type": "public",
+      "url": "https://www.gutenberg.org/ebooks/search.opds/?query=l.zh"
+    },
+    {
+      "id": "example_gutenberg",
+      "name": "Project Gutenberg 全库",
+      "searchUrl": "https://www.gutenberg.org/ebooks/search.opds/?query={{keyword}}",
+      "subtitle": "英文为主的公版书全库 · 可搜索、下载到书架",
+      "type": "public",
+      "url": "https://www.gutenberg.org/ebooks/search.opds/"
+    },
+    {
+      "id": "example_standard_ebooks",
+      "name": "Standard Ebooks 新书",
+      "subtitle": "精校公版电子书 · 最新 15 本，可下载 EPUB",
+      "type": "rss",
+      "url": "https://standardebooks.org/feeds/atom/new-releases"
+    },
+    {
+      "id": "example_unglue",
+      "name": "Unglue.it",
+      "subtitle": "开放许可电子书 · OPDS 目录浏览与下载",
+      "type": "opds",
+      "url": "https://unglue.it/api/opds/epub/"
+    },
+    {
+      "id": "example_zh_wikisource",
+      "name": "中文维基文库",
+      "subtitle": "古籍、诗词与民国作品 · 自由版权文本",
+      "type": "public",
+      "url": "https://zh.wikisource.org/"
+    },
+    {
+      "id": "example_cbeta",
+      "name": "CBETA 汉文大藏经",
+      "subtitle": "汉文佛典全文 · OPDS 目录，仅限非商业使用",
+      "type": "opds",
+      "url": "https://www.cbeta.org/opds"
+    },
+    {
+      "id": "example_wikisource_en",
+      "name": "Wikisource 英文",
+      "subtitle": "英文自由版权文本 · OPDS 目录，响应较慢请耐心等待",
+      "type": "opds",
+      "url": "https://ws-export.wmcloud.org/opds/en/Ready_for_export.xml"
+    }
+  ],
+  "schemaVersion": 1,
+  "update": {
+    "version": "0.26.0",
+    "sha256": "0de4cb0d984a1ee515be79bb5f01a5addbc8a73899ddc3fc4e5ef1846fa4771f",
+    "notes": "书源两列封面网格与示例来源、软件内下载安装更新、云端配置、翻页跟手、最近阅读与封面介绍页、书架聚合搜索、OCR提速三档、删书选项。"
+  }
+}
