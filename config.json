@@ -55,8 +55,8 @@
   ],
   "schemaVersion": 1,
   "update": {
-    "version": "0.32.0",
-    "sha256": "5a31e50edf917abfa307ff49be1139c6dde0ab9899d4dda6b146694d1c9b1319",
+    "version": "0.35.0",
+    "sha256": "959c8037a370d03eba9a3205e2898dd5fea0f93274b1c6de02efc6aa0902763e",
     "notes": "全面UI与动画深化：统一设计系统、逐页重做、动画系统统一；0.28起直接覆盖更新，0.27及以前先备份卸载重装一次。"
   }
 }
