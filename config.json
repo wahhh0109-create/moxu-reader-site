@@ -4,59 +4,162 @@
     {
       "id": "example_gutenberg_zh",
       "name": "古登堡中文公版",
-      "searchUrl": "https://www.gutenberg.org/ebooks/search.opds/?query={{keyword}}+l.zh",
       "subtitle": "Project Gutenberg 中文公版书 · 可搜索、下载到书架",
+      "url": "https://www.gutenberg.org/ebooks/search.opds/?query=l.zh",
       "type": "public",
-      "url": "https://www.gutenberg.org/ebooks/search.opds/?query=l.zh"
+      "language": "zh",
+      "searchUrl": "https://www.gutenberg.org/ebooks/search.opds/?query={{keyword}}+l.zh"
     },
     {
       "id": "example_gutenberg",
       "name": "Project Gutenberg 全库",
-      "searchUrl": "https://www.gutenberg.org/ebooks/search.opds/?query={{keyword}}",
       "subtitle": "英文为主的公版书全库 · 可搜索、下载到书架",
+      "url": "https://www.gutenberg.org/ebooks/search.opds/",
       "type": "public",
-      "url": "https://www.gutenberg.org/ebooks/search.opds/"
+      "language": "en",
+      "searchUrl": "https://www.gutenberg.org/ebooks/search.opds/?query={{keyword}}"
     },
     {
       "id": "example_standard_ebooks",
       "name": "Standard Ebooks 新书",
       "subtitle": "精校公版电子书 · 最新 15 本，可下载 EPUB",
+      "url": "https://standardebooks.org/feeds/atom/new-releases",
       "type": "rss",
-      "url": "https://standardebooks.org/feeds/atom/new-releases"
+      "language": "en"
     },
     {
       "id": "example_unglue",
       "name": "Unglue.it",
       "subtitle": "开放许可电子书 · OPDS 目录浏览与下载",
+      "url": "https://unglue.it/api/opds/epub/",
       "type": "opds",
-      "url": "https://unglue.it/api/opds/epub/"
+      "language": "en"
     },
     {
       "id": "example_zh_wikisource",
       "name": "中文维基文库",
       "subtitle": "古籍、诗词与民国作品 · 自由版权文本",
+      "url": "https://zh.wikisource.org/",
       "type": "public",
-      "url": "https://zh.wikisource.org/"
+      "language": "zh"
     },
     {
       "id": "example_cbeta",
       "name": "CBETA 汉文大藏经",
       "subtitle": "汉文佛典全文 · OPDS 目录，仅限非商业使用",
+      "url": "https://www.cbeta.org/opds",
       "type": "opds",
-      "url": "https://www.cbeta.org/opds"
+      "language": "zh"
+    },
+    {
+      "id": "example_epub_tw",
+      "name": "宝岛书库",
+      "subtitle": "繁体中文 CC 与公有领域电子书 · OPDS 目录下载 EPUB",
+      "url": "https://www.epub.tw/opds.xml",
+      "type": "opds",
+      "language": "zh"
+    },
+    {
+      "id": "example_zh_wikibooks",
+      "name": "中文维基教科书",
+      "subtitle": "自由许可中文教科书 · 可搜索、下载 HTML 到书架",
+      "url": "https://zh.wikibooks.org/",
+      "type": "public",
+      "language": "zh"
+    },
+    {
+      "id": "example_zh_wikiversity",
+      "name": "中文维基学院",
+      "subtitle": "自由许可中文学习资料 · 可搜索、下载 HTML 到书架",
+      "url": "https://zh.wikiversity.org/",
+      "type": "public",
+      "language": "zh"
+    },
+    {
+      "id": "example_zh_wikiquote",
+      "name": "中文维基语录",
+      "subtitle": "自由许可名言语录 · 可搜索、下载 HTML 到书架",
+      "url": "https://zh.wikiquote.org/",
+      "type": "public",
+      "language": "zh"
+    },
+    {
+      "id": "example_zh_wikivoyage",
+      "name": "中文维基导游",
+      "subtitle": "自由许可中文旅行指南 · 可搜索、下载 HTML 到书架",
+      "url": "https://zh.wikivoyage.org/",
+      "type": "public",
+      "language": "zh"
+    },
+    {
+      "id": "example_zh_wikinews",
+      "name": "中文维基新闻",
+      "subtitle": "自由许可中文新闻存档 · 可搜索、下载 HTML 到书架",
+      "url": "https://zh.wikinews.org/",
+      "type": "public",
+      "language": "zh"
     },
     {
       "id": "example_wikisource_en",
       "name": "Wikisource 英文",
       "subtitle": "英文自由版权文本 · OPDS 目录，响应较慢请耐心等待",
+      "url": "https://ws-export.wmcloud.org/opds/en/Ready_for_export.xml",
       "type": "opds",
-      "url": "https://ws-export.wmcloud.org/opds/en/Ready_for_export.xml"
+      "language": "en"
+    },
+    {
+      "id": "example_shuge",
+      "name": "书格",
+      "subtitle": "古籍善本新发布订阅 · 公共版权影像，站点 CC BY 4.0，下载在原站",
+      "url": "https://www.shuge.org/feed/",
+      "type": "rss",
+      "language": "zh"
+    },
+    {
+      "id": "example_zh_wikipedia_featured",
+      "name": "中文维基百科典范条目",
+      "subtitle": "每日典范条目订阅 · CC BY-SA，保留署名",
+      "url": "https://zh.wikipedia.org/w/api.php?action=featuredfeed&feed=featured&feedformat=atom",
+      "type": "rss",
+      "language": "zh"
+    },
+    {
+      "id": "example_planet_ebook",
+      "name": "Planet eBook",
+      "subtitle": "英文经典名著订阅 · 澳洲公版，下载前请确认本地版权状态",
+      "url": "https://www.planetebook.com/feed/",
+      "type": "rss",
+      "language": "en"
+    },
+    {
+      "id": "example_en_wikipedia_featured",
+      "name": "Wikipedia Featured Articles",
+      "subtitle": "英文维基百科每日典范条目订阅 · CC BY-SA，保留署名",
+      "url": "https://en.wikipedia.org/w/api.php?action=featuredfeed&feed=featured&feedformat=atom",
+      "type": "rss",
+      "language": "en"
+    },
+    {
+      "id": "example_ebooks_gratuits_fr",
+      "name": "Ebooks libres et gratuits（法文）",
+      "subtitle": "法文公版电子书 · OPDS 目录浏览与下载",
+      "url": "https://www.ebooksgratuits.com/opds/",
+      "type": "opds",
+      "language": "other"
+    },
+    {
+      "id": "example_wolne_lektury_pl",
+      "name": "Wolne Lektury（波兰文）",
+      "subtitle": "波兰文公版与自由许可读物 · OPDS 目录浏览与下载",
+      "url": "https://wolnelektury.pl/opds/",
+      "type": "opds",
+      "language": "other"
     }
   ],
   "schemaVersion": 1,
   "update": {
-    "version": "0.35.0",
-    "sha256": "959c8037a370d03eba9a3205e2898dd5fea0f93274b1c6de02efc6aa0902763e",
+    "version": "0.38.0",
+    "sha256": "17900e500b01ae0a9afe7efb302485f239ab10082619dbe1ccbce5478b72a37a",
     "notes": "全面UI与动画深化：统一设计系统、逐页重做、动画系统统一；0.28起直接覆盖更新，0.27及以前先备份卸载重装一次。"
   }
 }
